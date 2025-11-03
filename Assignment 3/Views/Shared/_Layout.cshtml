@@ -1,0 +1,103 @@
+﻿@{
+    string currentController = ViewContext.RouteData.Values["controller"].ToString();
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - BikeStores</title>
+
+    
+    <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f1f8e9; 
+        }
+
+        .navbar {
+            background-color: #2e7d32;
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-weight: bold;
+        }
+
+            .navbar-brand:hover {
+                color: #e8f5e9 !important;
+            }
+
+        .nav-link {
+            color: white !important;
+        }
+
+            .nav-link.active {
+                background-color: #1b5e20 !important;
+                font-weight: 700;
+            }
+
+        footer {
+            color: #757575;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+    </style>
+
+    @RenderSection("HeadContent", required: false)
+</head>
+<body>
+   
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="@Url.Action("Index", "Home")">BikeStores</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Welcome" ? "active" : "")" href="@Url.Action("Index", "Welcome")">Welcome</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Home" ? "active" : "")" href="@Url.Action("Index", "Home")">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Staff" ? "active" : "")" href="@Url.Action("Index", "Staff")">Staff</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Customer" ? "active" : "")" href="@Url.Action("Index", "Customer")">Customer</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Product" ? "active" : "")" href="@Url.Action("Index", "Product")">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Maintain" ? "active" : "")" href="@Url.Action("Index", "Maintain")">Maintain</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Report" ? "active" : "")" href="@Url.Action("Index", "Report")">Report</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    
+    <div class="container mt-4">
+        @RenderBody() 
+    </div>
+
+    <footer class="text-center">
+        <p>&copy; @DateTime.Now.Year - BikeStores Management System</p>
+    </footer>
+
+   
+    <script src="~/Scripts/jquery-3.6.0.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)  
+</body>
+</html>

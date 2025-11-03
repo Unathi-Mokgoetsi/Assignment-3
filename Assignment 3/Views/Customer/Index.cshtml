@@ -1,0 +1,69 @@
+﻿@model IEnumerable<Assignment_3.Models.customers>
+@{
+    ViewBag.Title = "Customers - BikeStores";
+}
+
+<style>
+    body {
+        background-color: #f1f8e9;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card {
+        background-color: #e8f5e9;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        padding: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s ease-in-out;
+    }
+
+        .card:hover {
+            transform: scale(1.02);
+        }
+
+    .card-header {
+        background-color: #43a047;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        padding: 10px;
+        border-radius: 10px 10px 0 0;
+    }
+
+    .card-body p {
+        margin: 5px 0;
+    }
+
+    h2 {
+        color: #1b5e20;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+</style>
+
+<h2>Customer List</h2>
+
+<div class="row">
+    @foreach (var cust in Model)
+    {
+        <div class="col-lg-4 col-md-6 col-sm-12">
+            <div class="card">
+                <div class="card-header">
+                    @cust.first_name @cust.last_name
+                </div>
+                <div class="card-body">
+                    <p><strong>Customer ID:</strong> @cust.customer_id</p>
+                    <p><strong>Purchased Items:</strong> @cust.orders.Count()</p>
+                    <p><strong>City:</strong> @cust.city</p>
+                    <p><strong>State:</strong> @cust.state</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>

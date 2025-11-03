@@ -1,0 +1,95 @@
+﻿@model IEnumerable<Assignment_3.Models.staffs>
+@{
+    ViewBag.Title = "Staff Management - BikeStores";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #e8f5e9;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card {
+        background-color: #f1fff1;
+        border-radius: 15px;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        transition: transform 0.2s;
+        display: flex;
+        flex-direction: column;
+        height: 300px; 
+    }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+    .card-header {
+        background-color: #2e7d32;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        padding: 10px;
+        border-radius: 10px 10px 0 0;
+        font-size: 1.1rem;
+    }
+
+    .card-body {
+        overflow-y: auto; 
+        padding: 15px;
+        flex-grow: 1;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        margin-bottom: 8px;
+        border: 1px solid #a5d6a7;
+        background-color: #f1fff1;
+        font-weight: bold;
+        color: #1b5e20;
+    }
+
+    label {
+        font-weight: bold;
+        color: #1b5e20;
+    }
+
+    h2 {
+        color: #1b5e20;
+        font-weight: bold;
+    }
+</style>
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Staff Members</h2>
+
+    <div class="row">
+        @foreach (var staff in Model)
+        {
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        @staff.first_name @staff.last_name
+                    </div>
+                    <div class="card-body">
+                        <label>Staff ID</label>
+                        <input type="text" class="form-control" value="@staff.staff_id" readonly />
+
+                        <label>First Name</label>
+                        <input type="text" class="form-control" value="@staff.first_name" readonly />
+
+                        <label>Last Name</label>
+                        <input type="text" class="form-control" value="@staff.last_name" readonly />
+
+                        <label>Store</label>
+                        <input type="text" class="form-control" value="@(staff.stores != null ? staff.stores.store_name : "—")" readonly />
+
+                        <label>Sold Items</label>
+                        <input type="text" class="form-control" value="@staff.orders.Count()" readonly />
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

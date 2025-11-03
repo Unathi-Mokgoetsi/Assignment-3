@@ -1,0 +1,160 @@
+﻿@model Assignment_3.Models.ViewModels.ReportsIVM
+@using Newtonsoft.Json
+@{
+    ViewBag.Title = "Reports";
+}
+
+<div class="container mt-5">
+
+   
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-success">📊 Reports Dashboard</h2>
+        <p class="text-muted">Generate and analyze insightful business reports for BikeStores.</p>
+    </div>
+
+    
+    <div class="card shadow-sm mb-4 border-success">
+        <div class="card-body">
+            <h5 class="card-title text-success">Generate a Report</h5>
+            <form method="post" action="@Url.Action("Generate")" class="row g-3 align-items-center">
+                <div class="col-auto">
+                    <input type="date" name="startDate" class="form-control" />
+                </div>
+                <div class="col-auto">
+                    <input type="date" name="endDate" class="form-control" />
+                </div>
+                <div class="col-auto">
+                    <select name="reportType" class="form-select">
+                        <option value="PopularProducts" @(Model.SelectedReportType == "PopularProducts" ? "selected" : "")>Popular Products</option>
+                        <option value="SalesFrequency" @(Model.SelectedReportType == "SalesFrequency" ? "selected" : "")>Sales Frequency</option>
+                        <option value="DurationAnalysis" @(Model.SelectedReportType == "DurationAnalysis" ? "selected" : "")>Duration Analysis</option>
+                        <option value="CustomerPerformance" @(Model.SelectedReportType == "CustomerPerformance" ? "selected" : "")>Customer Performance</option>
+                        <option value="StaffPerformance" @(Model.SelectedReportType == "StaffPerformance" ? "selected" : "")>Staff Performance</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-success">Generate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div class="card shadow-sm mb-4 border-success">
+        <div class="card-body">
+            <h5 class="card-title text-success">Visual Report</h5>
+            <canvas id="reportChart" style="height:400px;"></canvas>
+        </div>
+    </div>
+
+    
+    <div class="card shadow-sm mb-4 border-success">
+        <div class="card-body">
+            <h5 class="card-title text-success">Save Report</h5>
+            <form method="post" action="@Url.Action("SaveReport")" class="row g-2">
+                <div class="col-md-4">
+                    <input type="text" name="fileName" class="form-control" placeholder="Enter file name" required />
+                </div>
+                <div class="col-md-3">
+                    <select name="fileType" class="form-select">
+                        <option value="txt">Text</option>
+                        <option value="csv">CSV</option>
+                        <option value="json">JSON</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <textarea name="description" class="form-control" placeholder="Optional description..." rows="1"></textarea>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-success w-100">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div class="card shadow-sm border-success mb-5">
+        <div class="card-body">
+            <h5 class="card-title text-success">📁 Document Archive</h5>
+            <ul class="list-group">
+                @foreach (var file in Model.Reports ?? new List<string>())
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@file</span>
+                        <div>
+                            <a href="@Url.Action("Download", new { fileName = file })" class="btn btn-sm btn-outline-success me-1">Download</a>
+                            <a href="@Url.Action("DeleteFile", new { fileName = file })" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const reportType = '@Model.SelectedReportType';
+        let chartLabels = [];
+        let chartData = [];
+        let chartLabel = '';
+        let chartType = 'bar';
+
+        if(reportType === "PopularProducts") {
+            const data = @Html.Raw(JsonConvert.SerializeObject(Model.PopularProducts ?? new Dictionary<string,int>()));
+            chartLabels = Object.keys(data);
+            chartData = Object.values(data);
+            chartLabel = 'Popular Products';
+            chartType = 'bar';
+        }
+        else if(reportType === "SalesFrequency") {
+            const data = @Html.Raw(JsonConvert.SerializeObject(Model.SalesFrequency ?? new Dictionary<string,int>()));
+            chartLabels = Object.keys(data);
+            chartData = Object.values(data);
+            chartLabel = 'Sales Frequency';
+            chartType = 'line';
+        }
+        else if(reportType === "DurationAnalysis") {
+            const data = @Html.Raw(JsonConvert.SerializeObject(Model.DurationAnalysis ?? new List<int?>()));
+            chartLabels = [...Array(data.length).keys()];
+            chartData = data;
+            chartLabel = 'Delivery Duration (Days)';
+            chartType = 'pie';
+        }
+        else if(reportType === "CustomerPerformance") {
+            const data = @Html.Raw(JsonConvert.SerializeObject(Model.CustomerPerformance ?? new Dictionary<string,int>()));
+            chartLabels = Object.keys(data);
+            chartData = Object.values(data);
+            chartLabel = 'Customer Performance';
+            chartType = 'horizontalBar';
+        }
+        else if(reportType === "StaffPerformance") {
+            const data = @Html.Raw(JsonConvert.SerializeObject(Model.StaffPerformance ?? new Dictionary<string,int>()));
+            chartLabels = Object.keys(data);
+            chartData = Object.values(data);
+            chartLabel = 'Staff Performance';
+            chartType = 'horizontalBar';
+        }
+
+        const ctx = document.getElementById('reportChart').getContext('2d');
+        new Chart(ctx, {
+            type: chartType === 'horizontalBar' ? 'bar' : chartType, // Chart.js v3+ uses 'indexAxis'
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: chartLabel,
+                    data: chartData,
+                    backgroundColor: chartLabels.map((_,i)=>`hsl(${i*50%360},70%,50%)`),
+                    borderColor: chartLabels.map((_,i)=>`hsl(${i*50%360},70%,40%)`),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: chartType==='horizontalBar'?'y':'x',
+                scales: chartType!=='pie' ? { y: { beginAtZero:true } } : {}
+            }
+        });
+    </script>
+}

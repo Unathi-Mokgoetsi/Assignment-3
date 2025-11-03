@@ -1,0 +1,114 @@
+﻿@{
+    ViewBag.Title = "Welcome";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .hero {
+        position: relative;
+        width: 100%;
+        height: 100vh; 
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        color: white;
+    }
+
+        .hero img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            filter: brightness(70%);
+            cursor: pointer;
+            transition: transform 0.4s ease, filter 0.4s ease;
+        }
+
+            .hero img:hover {
+                transform: scale(1.03);
+                filter: brightness(75%);
+            }
+
+            .hero img.clicked {
+                transform: scale(1.2);
+                filter: brightness(85%);
+                z-index: 9999;
+                position: relative;
+            }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 90%;
+        padding: 20px;
+    }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+            margin-bottom: 20px;
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            font-weight: 500;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+        }
+</style>
+
+<text>
+    <style>
+        
+        media (max-width: 992px) {
+            .hero-content h1
+
+        {
+            font-size: 3rem;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+        }
+
+        }
+
+        media (max-width: 576px) {
+            .hero-content h1
+
+        {
+            font-size: 2rem;
+        }
+
+        .hero-content p {
+            font-size: 1rem;
+        }
+        }
+    </style>
+</text>
+
+<div class="hero">
+    <img id="welcomeBike" src="~/Content/Images/Bicycle1.jpg" alt="Bicycle Image" />
+    <div class="hero-content">
+        <h1>Welcome to BikeStores</h1>
+        <p>Your onestop shop for bicycles brought to you by UNATHI.</p>
+    </div>
+</div>
+
+<script>
+    const bikeImage = document.getElementById("welcomeBike");
+    bikeImage.addEventListener("click", function () {
+        this.classList.toggle("clicked");
+    });
+</script>

@@ -1,0 +1,352 @@
+﻿@model Assignment_3.Controllers.MaintainViewModel
+@{
+    ViewBag.Title = "Maintain - BikeStores";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background-color: #e8f5e9;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card {
+        background-color: #f1fff1;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        padding: 15px;
+        min-height: 440px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .card-header {
+        background-color: #2e7d32;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        padding: 10px;
+        border-radius: 10px 10px 0 0;
+    }
+
+    h2 {
+        color: #1b5e20;
+        font-weight: bold;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        margin-bottom: 8px;
+        border: 1px solid #a5d6a7;
+    }
+
+    .btn-green {
+        background-color: #43a047;
+        border: none;
+        color: white;
+        border-radius: 10px;
+        padding: 8px 15px;
+        width: 32%;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .btn-green:hover {
+            background-color: #2e7d32;
+            transform: scale(1.03);
+        }
+
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    label {
+        font-weight: bold;
+        color: #1b5e20;
+    }
+
+    .info-label {
+        font-weight: bold;
+        color: #1b5e20;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="text-center mb-4">
+        <h2>Maintain - </h2>
+    </div>
+
+    <div class="row g-3 text-center">
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div>
+                    <div class="card-header">Staff</div>
+                    <div class="card-body text-start">
+                        <label>Select Staff</label>
+                        <select id="staffDropdown" class="form-control mb-3">
+                            <option value="">-- Select Staff --</option>
+                            @foreach (var staff in Model.StaffList)
+                            {
+                                <option value="@staff.staff_id"
+                                        data-store="@staff.store_name"
+                                        data-sold="@staff.soldItems">
+                                    @staff.first_name @staff.last_name
+                                </option>
+                            }
+                        </select>
+
+                        <label>Staff ID</label>
+                        <input type="text" id="staffId" class="form-control" readonly />
+
+                        <label>First Name</label>
+                        <input type="text" id="staffFirstName" class="form-control" readonly />
+
+                        <label>Last Name</label>
+                        <input type="text" id="staffLastName" class="form-control" readonly />
+
+                        <label>Store</label>
+                        <input type="text" id="staffStore" class="form-control" readonly />
+
+                        <label>Sold Items</label>
+                        <input type="text" id="staffSoldItems" class="form-control" readonly />
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-green" onclick="openEditModal('staff')">Edit</button>
+                    <button type="button" class="btn-green" onclick="openDeleteModal('staff')">Delete</button>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div>
+                    <div class="card-header">Customer</div>
+                    <div class="card-body text-start">
+                        <label>Select Customer</label>
+                        <select id="customerDropdown" class="form-control mb-3">
+                            <option value="">-- Select Customer --</option>
+                            @foreach (var cust in Model.CustomerList)
+                            {
+                                <option value="@cust.customer_id"
+                                        data-purchased="@cust.purchasedItems">
+                                    @cust.first_name @cust.last_name
+                                </option>
+                            }
+                        </select>
+
+                        <label>Customer ID</label>
+                        <input type="text" id="customerId" class="form-control" readonly />
+
+                        <label>First Name</label>
+                        <input type="text" id="customerFirstName" class="form-control" readonly />
+
+                        <label>Last Name</label>
+                        <input type="text" id="customerLastName" class="form-control" readonly />
+
+                        <label>Purchased Items</label>
+                        <input type="text" id="customerPurchasedItems" class="form-control" readonly />
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-green" onclick="openEditModal('customer')">Edit</button>
+                    <button type="button" class="btn-green" onclick="openDeleteModal('customer')">Delete</button>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div>
+                    <div class="card-header text-center">Product</div>
+                    <div class="card-body text-start">
+                        @using (Html.BeginForm("Index", "Maintain", FormMethod.Get))
+                        {
+                            <label class="info-label">Filter by Brand</label>
+                            <select name="brandId" class="form-control mb-2">
+                                <option value="">-- All Brands --</option>
+                                @foreach (var brand in Model.BrandList)
+                                {
+                                    <option value="@brand.brand_id" @(ViewBag.SelectedBrand == brand.brand_id ? "selected" : "")>@brand.brand_name</option>
+                                }
+                            </select>
+
+                            <label class="info-label">Filter by Category</label>
+                            <select name="categoryId" class="form-control mb-2">
+                                <option value="">-- All Categories --</option>
+                                @foreach (var cat in Model.CategoryList)
+                                {
+                                    <option value="@cat.category_id" @(ViewBag.SelectedCategory == cat.category_id ? "selected" : "")>@cat.category_name</option>
+                                }
+                            </select>
+
+                            <button type="submit" class="btn-green mb-3">Filter</button>
+                        }
+
+                        <label class="info-label">Select Product</label>
+                        <select id="productDropdown" class="form-control mb-3">
+                            <option value="">-- Select Product --</option>
+                            @if (Model.ProductList != null && Model.ProductList.Any())
+                            {
+                                foreach (var prod in Model.ProductList)
+                                {
+                                    <option value="@prod.product_id">@prod.product_name</option>
+                                }
+                            }
+                        </select>
+
+                        <div id="productDetails" class="mt-3">
+                            <p><span class="info-label">Product ID:</span> <span id="productIdText">—</span></p>
+                            <p><span class="info-label">Name:</span> <span id="productNameText">—</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-green" onclick="openEditModal('product')">Edit</button>
+                    <button type="button" class="btn-green" onclick="openDeleteModal('product')">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="editModalForm">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="editModalTitle">Edit Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="editModalBody">
+                   
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="deleteModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+const token = '@Html.AntiForgeryToken().ToHtmlString()';
+
+
+staffDropdown.onchange = function() {
+    staffId.value = this.value;
+    staffFirstName.value = this.selectedOptions[0]?.text.split(' ')[0] || '';
+    staffLastName.value = this.selectedOptions[0]?.text.split(' ')[1] || '';
+    staffStore.value = this.selectedOptions[0]?.dataset.store || '';
+    staffSoldItems.value = this.selectedOptions[0]?.dataset.sold || '';
+};
+
+customerDropdown.onchange = function() {
+    customerId.value = this.value;
+    customerFirstName.value = this.selectedOptions[0]?.text.split(' ')[0] || '';
+    customerLastName.value = this.selectedOptions[0]?.text.split(' ')[1] || '';
+    customerPurchasedItems.value = this.selectedOptions[0]?.dataset.purchased || '';
+};
+
+productDropdown.onchange = function() {
+    productIdText.textContent = this.value || '—';
+    productNameText.textContent = this.selectedOptions[0]?.text || '—';
+};
+
+
+function openEditModal(type){
+    const modal = new bootstrap.Modal(editModal);
+    const body = document.getElementById('editModalBody');
+    body.innerHTML = ''; 
+    let idVal, firstVal, lastVal;
+    if(type==='staff'){
+        idVal=staffId.value; firstVal=staffFirstName.value; lastVal=staffLastName.value;
+        document.getElementById('editModalTitle').textContent = 'Edit Staff';
+        body.innerHTML = `
+            <input type="hidden" id="editId" value="${idVal}" />
+            <div class="mb-3"><label>First Name</label><input class="form-control" id="editFirst" value="${firstVal}" /></div>
+            <div class="mb-3"><label>Last Name</label><input class="form-control" id="editLast" value="${lastVal}" /></div>`;
+    }
+    else if(type==='customer'){
+        idVal=customerId.value; firstVal=customerFirstName.value; lastVal=customerLastName.value;
+        document.getElementById('editModalTitle').textContent = 'Edit Customer';
+        body.innerHTML = `
+            <input type="hidden" id="editId" value="${idVal}" />
+            <div class="mb-3"><label>First Name</label><input class="form-control" id="editFirst" value="${firstVal}" /></div>
+            <div class="mb-3"><label>Last Name</label><input class="form-control" id="editLast" value="${lastVal}" /></div>`;
+    }
+    else if(type==='product'){
+        idVal=productDropdown.value; firstVal=productNameText.textContent;
+        document.getElementById('editModalTitle').textContent = 'Edit Product';
+        body.innerHTML = `
+            <input type="hidden" id="editId" value="${idVal}" />
+            <div class="mb-3"><label>Product Name</label><input class="form-control" id="editFirst" value="${firstVal}" /></div>`;
+    }
+    editModalForm.onsubmit = async function(e){
+        e.preventDefault();
+        const formData = new FormData();
+        formData.append('id', document.getElementById('editId').value);
+        if(type==='product') formData.append('product_name', document.getElementById('editFirst').value);
+        else { formData.append('first_name', document.getElementById('editFirst').value); formData.append('last_name', document.getElementById('editLast').value);}
+        formData.append('__RequestVerificationToken', token);
+        await fetch(type==='staff'?'/Maintain/EditStaff':type==='customer'?'/Maintain/EditCustomer':'/Maintain/EditProduct',{method:'POST',body:formData});
+        // Update UI
+        if(type==='staff'){ staffFirstName.value=formData.get('first_name'); staffLastName.value=formData.get('last_name'); staffDropdown.options[staffDropdown.selectedIndex].text = staffFirstName.value+' '+staffLastName.value;}
+        else if(type==='customer'){ customerFirstName.value=formData.get('first_name'); customerLastName.value=formData.get('last_name'); customerDropdown.options[customerDropdown.selectedIndex].text=customerFirstName.value+' '+customerLastName.value;}
+        else{ productNameText.textContent=formData.get('product_name'); productDropdown.options[productDropdown.selectedIndex].text=formData.get('product_name');}
+        modal.hide();
+    };
+    modal.show();
+}
+
+
+function openDeleteModal(type){
+    const modal = new bootstrap.Modal(deleteModal);
+    const body = document.getElementById('deleteModalBody');
+    let name='';
+    if(type==='staff') name = staffDropdown.options[staffDropdown.selectedIndex]?.text;
+    else if(type==='customer') name = customerDropdown.options[customerDropdown.selectedIndex]?.text;
+    else name = productDropdown.options[productDropdown.selectedIndex]?.text;
+    body.textContent = `Are you sure you want to delete ${name}?`;
+    document.getElementById('confirmDeleteBtn').onclick = async function(){
+        const formData = new FormData();
+        formData.append('id', type==='staff'?staffId.value:type==='customer'?customerId.value:productDropdown.value);
+        formData.append('__RequestVerificationToken', token);
+        await fetch(type==='staff'?'/Maintain/DeleteStaff':type==='customer'?'/Maintain/DeleteCustomer':'/Maintain/DeleteProduct',{method:'POST',body:formData});
+        
+        if(type==='staff'){ staffDropdown.remove(staffDropdown.selectedIndex); staffId.value=staffFirstName.value=staffLastName.value=staffStore.value=staffSoldItems.value='';}
+        else if(type==='customer'){ customerDropdown.remove(customerDropdown.selectedIndex); customerId.value=customerFirstName.value=customerLastName.value=customerPurchasedItems.value='';}
+        else{ productDropdown.remove(productDropdown.selectedIndex); productIdText.textContent=productNameText.textContent='—';}
+        modal.hide();
+    };
+    modal.show();
+}
+    </script>

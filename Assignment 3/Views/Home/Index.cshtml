@@ -1,0 +1,415 @@
+﻿@model Assignment_3.Controllers.HomeViewModel
+@using System.Linq
+@{
+    ViewBag.Title = "Home - BikeStores";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #e8f5e9;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card {
+        background-color: #f1fff1;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        padding: 15px;
+        min-height: 440px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .card-header {
+        background-color: #2e7d32;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        padding: 10px;
+        border-radius: 10px 10px 0 0;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        margin-bottom: 8px;
+        border: 1px solid #a5d6a7;
+    }
+
+    label, .info-label {
+        font-weight: bold;
+        color: #1b5e20;
+    }
+
+    h2 {
+        color: #2e7d32;
+        font-weight: bold;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+
+        .pagination .page-item {
+            list-style: none;
+        }
+
+        .pagination .page-link {
+            color: #2e7d32;
+            background-color: #fff;
+            border: 1px solid #a5d6a7;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            line-height: 26px;
+            text-align: center;
+            font-size: .9rem;
+            padding: 0;
+            transition: .2s;
+        }
+
+            .pagination .page-link:hover {
+                background-color: #a5d6a7;
+                color: #1b5e20;
+            }
+
+        .pagination .active .page-link {
+            background-color: #43a047;
+            color: white;
+            border: none;
+        }
+
+    .btn-green {
+        background-color: #43a047;
+        border: none;
+        color: white;
+        border-radius: 10px;
+        padding: 8px 15px;
+        width: 100%;
+        margin-bottom: 8px;
+        transition: all .2s ease-in-out;
+    }
+
+        .btn-green:hover {
+            background-color: #2e7d32;
+            transform: scale(1.03);
+        }
+
+    .text-start p {
+        margin-bottom: 4px;
+    }
+</style>
+
+
+<div class="container mt-2">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+</div>
+
+<div class="container mt-4">
+    <div class="text-center mb-4">
+        <h2>Home </h2>
+    </div>
+
+    <div class="row g-3 text-center">
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Staff</span>
+                    <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#createStaffModal">Create</button>
+                </div>
+                <div class="card-body text-start">
+                    @if (Model.StaffList.Any())
+                    {
+                        var s = Model.StaffList.First();
+                        <label class="info-label">Staff ID</label>
+                        <input type="text" class="form-control" value="@s.staff_id" readonly />
+                        <label class="info-label">First Name</label>
+                        <input type="text" class="form-control" value="@s.first_name" readonly />
+                        <label class="info-label">Last Name</label>
+                        <input type="text" class="form-control" value="@s.last_name" readonly />
+                        <label class="info-label">Store</label>
+                        <input type="text" class="form-control" value="@s.stores.store_name" readonly />
+                        <label class="info-label">Sold Items</label>
+                        <input type="text" class="form-control" value="—" readonly />
+                    }
+                </div>
+
+                
+                @if (ViewBag.TotalStaffPages > 1)
+                {
+                    int totalStaffPages = ViewBag.TotalStaffPages;
+                    int currentStaffPage = ViewBag.StaffPage;
+                    int staffStart = Math.Max(1, currentStaffPage - 2);
+                    int staffEnd = Math.Min(totalStaffPages, staffStart + 3);
+                    <div class="pagination">
+                        @if (currentStaffPage > 1)
+                        {
+                            <a class="page-link" href="@Url.Action("Index", new { staffPage = currentStaffPage - 1, customerPage = ViewBag.CustomerPage, productPage = ViewBag.ProductPage })">&lt;</a>
+                        }
+                        @for (int i = staffStart; i <= staffEnd; i++)
+                        {
+                            <div class="page-item @(i == currentStaffPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { staffPage = i, customerPage = ViewBag.CustomerPage, productPage = ViewBag.ProductPage })">@i</a>
+                            </div>
+                        }
+                        @if (staffEnd < totalStaffPages)
+                        {
+                            <a class="page-link" href="@Url.Action("Index", new { staffPage = currentStaffPage + 1, customerPage = ViewBag.CustomerPage, productPage = ViewBag.ProductPage })">&gt;</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+       
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Customer</span>
+                    <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#createCustomerModal">Create</button>
+                </div>
+                <div class="card-body text-start">
+                    @if (Model.CustomerList.Any())
+                    {
+                        var c = Model.CustomerList.First();
+                        <label class="info-label">Customer ID</label>
+                        <input type="text" class="form-control" value="@c.customer_id" readonly />
+                        <label class="info-label">First Name</label>
+                        <input type="text" class="form-control" value="@c.first_name" readonly />
+                        <label class="info-label">Last Name</label>
+                        <input type="text" class="form-control" value="@c.last_name" readonly />
+                        
+                        <label class="info-label">Purchased Items</label>
+                        <input type="text" class="form-control" value="—" readonly />
+                    }
+                </div>
+
+                
+                @if (ViewBag.TotalCustomerPages > 1)
+                {
+                    int totalCustomerPages = ViewBag.TotalCustomerPages;
+                    int currentCustomerPage = ViewBag.CustomerPage;
+                    int customerStart = Math.Max(1, currentCustomerPage - 2);
+                    int customerEnd = Math.Min(totalCustomerPages, customerStart + 3);
+                    <div class="pagination">
+                        @if (currentCustomerPage > 1)
+                        {
+                            <a class="page-link" href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = currentCustomerPage - 1, productPage = ViewBag.ProductPage })">&lt;</a>
+                        }
+                        @for (int i = customerStart; i <= customerEnd; i++)
+                        {
+                            <div class="page-item @(i == currentCustomerPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = i, productPage = ViewBag.ProductPage })">@i</a>
+                            </div>
+                        }
+                        @if (customerEnd < totalCustomerPages)
+                        {
+                            <a class="page-link" href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = currentCustomerPage + 1, productPage = ViewBag.ProductPage })">&gt;</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div>
+                    <div class="card-header text-center">Product</div>
+                    <div class="card-body text-start">
+                        @using (Html.BeginForm("Index", "Home", FormMethod.Get))
+                        {
+                            <label class="info-label">Filter by Brand</label>
+                            <select name="brandFilter" class="form-control mb-2" onchange="this.form.submit();">
+                                <option value="">-- All Brands --</option>
+                                @foreach (var brand in ViewBag.Brands as SelectList)
+                                {
+                                    <option value="@brand.Value" @(ViewBag.SelectedBrand == brand.Value ? "selected" : "")>@brand.Text</option>
+                                }
+                            </select>
+
+                            <label class="info-label">Filter by Category</label>
+                            <select name="categoryFilter" class="form-control mb-2" onchange="this.form.submit();">
+                                <option value="">-- All Categories --</option>
+                                @foreach (var cat in ViewBag.Categories as SelectList)
+                                {
+                                    <option value="@cat.Value" @(ViewBag.SelectedCategory == cat.Value ? "selected" : "")>@cat.Text</option>
+                                }
+                            </select>
+
+                            <button type="submit" class="btn-green mb-3">Filter</button>
+                        }
+
+                        <label class="info-label">Select Product</label>
+                        <select id="productDropdown" class="form-control mb-3">
+                            <option value="">-- Select Product --</option>
+                            @if (Model.ProductList != null && Model.ProductList.Count > 0)
+                            {
+                                foreach (var p in Model.ProductList)
+                                {
+                                    <option value="@p.product_id"
+                                            data-img="@Url.Content("~/Content/Images/Bikes-Images/" + p.brands.brand_name.ToLower() + "_" + p.product_id + ".jpeg")"
+                                            data-brand="@p.brands.brand_name"
+                                            data-category="@p.categories.category_name">
+                                        @p.product_name
+                                    </option>
+                                }
+                            }
+                            else
+                            {
+                                <option disabled>No products available</option>
+                            }
+                        </select>
+
+                        <div id="productDetails" class="mt-3">
+                            <p><span class="info-label">Product ID:</span> <span id="productIdText">—</span></p>
+                            <p><span class="info-label">Name:</span> <span id="productNameText">—</span></p>
+                            <p><span class="info-label">Brand:</span> <span id="productBrandText">—</span></p>
+                            <p><span class="info-label">Category:</span> <span id="productCategoryText">—</span></p>
+
+                            <div class="text-center mt-3">
+                                <img id="productImage"
+                                     src="~/Content/Images/Bikes-Images/default.jpeg"
+                                     class="img-fluid rounded"
+                                     style="height:120px; object-fit:cover;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+              
+                <div class="pagination">
+                    @for (int i = 1; i <= Math.Min(4, ViewBag.TotalProductPages); i++)
+                    {
+                        <div class="page-item @(i == ViewBag.ProductPage ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = ViewBag.CustomerPage, productPage = i, brandFilter = ViewBag.SelectedBrand, categoryFilter = ViewBag.SelectedCategory, productSelect = ViewBag.SelectedProduct })">@i</a>
+                        </div>
+                    }
+                    @if (ViewBag.TotalProductPages > 4)
+                    {<div class="page-item"><span class="page-link">></span></div>}
+                </div>
+            </div>
+        </div>
+
+        <script>
+document.getElementById("productDropdown").addEventListener("change", function () {
+    var selected = this.options[this.selectedIndex];
+    var productId = selected.value;
+    var productName = selected.text;
+    var productImg = selected.getAttribute("data-img") || '@Url.Content("~/Content/Images/Bikes-Images/default.jpeg")';
+    var productBrand = selected.getAttribute("data-brand") || "—";
+    var productCategory = selected.getAttribute("data-category") || "—";
+
+    document.getElementById("productIdText").textContent = productId || "—";
+    document.getElementById("productNameText").textContent = productName || "—";
+    document.getElementById("productBrandText").textContent = productBrand;
+    document.getElementById("productCategoryText").textContent = productCategory;
+    document.getElementById("productImage").src = productImg;
+});
+        </script>
+
+        <div class="modal fade" id="createStaffModal" tabindex="-1" aria-labelledby="createStaffLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    @using (Html.BeginForm("CreateStaff", "Home", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="createStaffLabel">Create Staff</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label>First Name</label>
+                            <input type="text" name="first_name" class="form-control" required />
+                            <label>Last Name</label>
+                            <input type="text" name="last_name" class="form-control" required />
+                            <label>Email</label>
+                            <input type="email" name="email" class="form-control" required />
+                            <label>Phone</label>
+                            <input type="text" name="phone" class="form-control" />
+                            <label>Active</label>
+                            <select name="active" class="form-control">
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                            <label>Store ID</label>
+                            <input type="number" name="store_id" class="form-control" />
+                            <label>Manager</label>
+                            <select name="manager_id" class="form-control mb-2">
+                                <option value="">-- Select Manager --</option>
+                                @if (Model.StaffList != null && Model.StaffList.Any())
+                                {
+                                    foreach (var mgr in Model.StaffList)
+                                    {
+                                        <option value="@mgr.staff_id">@mgr.first_name @mgr.last_name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success">Create</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="modal fade" id="createCustomerModal" tabindex="-1" aria-labelledby="createCustomerLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    @using (Html.BeginForm("CreateCustomer", "Home", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="createCustomerLabel">Create Customer</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label>First Name</label>
+                            <input type="text" name="first_name" class="form-control" required />
+                            <label>Last Name</label>
+                            <input type="text" name="last_name" class="form-control" required />
+                            <label>Email</label>
+                            <input type="email" name="email" class="form-control" />
+                            <label>Phone</label>
+                            <input type="text" name="phone" class="form-control" />
+                            <label>Street</label>
+                            <input type="text" name="street" class="form-control" />
+                            <label>City</label>
+                            <input type="text" name="city" class="form-control" />
+                            <label>State</label>
+                            <input type="text" name="state" class="form-control" />
+                            <label>Zip Code</label>
+                            <input type="text" name="zip_code" class="form-control" />
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success">Create</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
